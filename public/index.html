@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KoperasiKu — Manajemen Koperasi</title>
+<style>
+  :root {
+    --utama:#15803d;
+    --utama-gelap:#14532d;
+    --garis:#d8e6dc;
+    --redup:#52665a;
+    --bg:#f3f8f4;
+    --bahaya:#b42318;
+    --ok:#167443;
+    --bayangan:0 12px 30px rgba(20,83,45,.08);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font:15px/1.55 system-ui,"Segoe UI",sans-serif; color:#18251c; background:linear-gradient(145deg,#f5faf6,#edf5ef); min-height:100vh; }
+  header { background:linear-gradient(115deg,#14532d 0%,#15803d 58%,#22a653 100%); color:#fff; padding:1.15rem clamp(1rem,4vw,2.5rem); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; box-shadow:0 4px 16px rgba(20,83,45,.18); animation:headerMasuk .55s ease-out both; }
+  .brand { transition:transform .22s ease; }
+  .brand:hover { transform:translateY(-2px); }
+  .brand h1 { font-size:1.2rem; letter-spacing:.01em; margin:0; }
+  .brand p { margin:.12rem 0 0; color:rgba(255,255,255,.82); font-size:.84rem; }
+  #info-login { font-size:.85rem; font-weight:600; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.24); border-radius:999px; padding:.35rem .8rem; transition:background .2s ease,transform .2s ease; }
+  #info-login:hover { background:rgba(255,255,255,.23); transform:translateY(-1px); }
+  nav { display:flex; gap:.55rem; padding:.8rem clamp(1rem,4vw,2.5rem); background:rgba(255,255,255,.94); border-bottom:1px solid var(--garis); flex-wrap:wrap; box-shadow:0 4px 12px rgba(20,83,45,.04); animation:navMasuk .45s .08s ease-out both; }
+  nav button { background:#f4f8f5; color:var(--utama-gelap); border:1px solid var(--garis); padding:.55rem .95rem; border-radius:9px; cursor:pointer; font:inherit; font-weight:600; transition:background .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .2s ease; }
+  nav button:hover:not(:disabled) { background:#e8f4eb; border-color:#9ac9a7; transform:translateY(-2px); box-shadow:0 5px 12px rgba(20,83,45,.12); }
+  nav button.aktif { background:linear-gradient(120deg,#15803d,#22a653); color:#fff; border-color:transparent; box-shadow:0 4px 10px rgba(21,128,61,.2); }
+  nav button.aktif:hover:not(:disabled) { box-shadow:0 7px 16px rgba(21,128,61,.28); }
+  nav button:disabled { color:#77877b; background:#f5f7f5; border-color:#e4e9e5; cursor:not-allowed; opacity:.72; }
+  nav button.keluar { color:#fff; background:#c62828; border-color:#b42318; }
+  nav button.keluar:hover:not(:disabled) { color:#fff; background:#a61b1b; border-color:#921818; box-shadow:0 5px 12px rgba(180,35,24,.2); }
+  main { max-width:74rem; margin:0 auto; padding:clamp(1rem,3vw,2rem); }
+  section.tab { display:none; }
+  section.tab.aktif { display:block; animation:muncul .32s cubic-bezier(.2,.7,.25,1) both; }
+  section.tab.aktif .kartu { animation:kartuMasuk .42s cubic-bezier(.2,.7,.25,1) both; }
+  section.tab.aktif .kartu:nth-child(2) { animation-delay:.08s; }
+  @keyframes headerMasuk { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes navMasuk { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes muncul { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes kartuMasuk { from { opacity:0; transform:translateY(12px) scale(.99); } to { opacity:1; transform:translateY(0) scale(1); } }
+  @keyframes pesanMasuk { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:translateY(0); } }
+  .kartu { background:#fff; border:1px solid var(--garis); border-radius:15px; padding:clamp(1rem,2.5vw,1.5rem); margin-bottom:1rem; box-shadow:var(--bayangan); overflow-x:auto; transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease; }
+  .kartu:hover { transform:translateY(-3px); border-color:#bfd9c5; box-shadow:0 17px 38px rgba(20,83,45,.12); }
+  h2 { color:var(--utama-gelap); font-size:1.25rem; margin:.1rem 0 1rem; transition:color .2s ease; }
+  .kartu:hover h2 { color:var(--utama); }
+  label { display:block; font-weight:650; margin-top:.75rem; font-size:.9rem; color:#34483a; }
+  input, select, button, textarea { font:inherit; padding:.62rem .75rem; border-radius:9px; border:1px solid #c8d6cc; }
+  input, select, textarea { width:100%; background:#fff; color:#18251c; transition:border-color .2s ease,box-shadow .2s ease,background .2s ease; }
+  input:hover, select:hover, textarea:hover { border-color:#91b99b; }
+  input:focus, select:focus, textarea:focus { outline:3px solid rgba(34,166,83,.17); border-color:#22a653; box-shadow:0 4px 12px rgba(21,128,61,.08); }
+  button { width:auto; background:linear-gradient(120deg,#15803d,#22a653); color:#fff; border-color:var(--utama); cursor:pointer; margin-top:.75rem; font-weight:600; transition:filter .2s ease,transform .2s ease,box-shadow .2s ease; }
+  button:hover:not(:disabled) { filter:brightness(.95); transform:translateY(-2px); box-shadow:0 6px 14px rgba(21,128,61,.18); }
+  button:active:not(:disabled) { transform:translateY(0) scale(.98); }
+  button:focus-visible { outline:3px solid rgba(34,166,83,.3); outline-offset:2px; }
+  button:disabled { cursor:not-allowed; }
+  button.sekunder { background:#fff; color:var(--utama-gelap); border-color:#b8d5bf; }
+  button.bahaya { background:var(--bahaya); border-color:var(--bahaya); }
+  table { width:100%; min-width:34rem; border-collapse:collapse; margin-top:.75rem; font-size:.92rem; }
+  th, td { text-align:left; padding:.7rem .65rem; border-bottom:1px solid #e8eee9; vertical-align:top; }
+  th { background:#f2f8f3; color:#31553b; font-size:.82rem; text-transform:uppercase; letter-spacing:.04em; }
+  tbody tr { transition:background .18s ease,box-shadow .18s ease; }
+  tbody tr:hover { background:#f2faf4; box-shadow:inset 4px 0 #22a653; }
+  .tanda-habis { color:var(--bahaya); font-weight:700; font-size:.8rem; }
+  .pesan { padding:.7rem .9rem; border-radius:9px; margin-top:.75rem; font-size:.92rem; animation:pesanMasuk .24s ease-out both; }
+  .pesan.error { background:#fff4f2; color:var(--bahaya); border:1px solid #f5b8b2; }
+  .pesan.sukses { background:#effaf2; color:var(--ok); border:1px solid #a8d9b4; }
+  .baris { display:flex; gap:.75rem; flex-wrap:wrap; }
+  .baris > * { flex:1; min-width:9rem; }
+  .cari { display:flex; gap:.6rem; margin-bottom:.5rem; }
+  .cari input { flex:1; min-width:8rem; }
+  small.catatan { color:var(--redup); display:block; margin-top:.3rem; font-weight:400; }
+  @media (max-width:640px) {
+    header { align-items:flex-start; flex-direction:column; }
+    nav { gap:.45rem; }
+    nav button { flex:1 1 calc(50% - .45rem); }
+    .cari { flex-direction:column; }
+    .cari button { width:100% !important; }
+    main { padding:1rem .75rem; }
+  }
+  @media (hover:none) {
+    .kartu:hover, .brand:hover, #info-login:hover, button:hover:not(:disabled), nav button:hover:not(:disabled) { transform:none; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>🏪 KoperasiKu</h1>
+    <p>Kelola koperasi lebih mudah</p>
+  </div>
+  <div id="info-login">Belum login</div>
+</header>
+
+<nav id="nav">
+  <button data-tab="login" class="aktif">Login</button>
+  <button data-tab="katalog" disabled aria-disabled="true" title="Login untuk membuka fitur ini">Katalog Barang</button>
+  <button data-tab="jual" disabled aria-disabled="true" title="Login untuk membuka fitur ini">Transaksi Jual</button>
+  <button data-tab="riwayat" disabled aria-disabled="true" title="Login untuk membuka fitur ini">Riwayat</button>
+  <button data-tab="stok-rendah" disabled aria-disabled="true" title="Login untuk membuka fitur ini">Stok Rendah</button>
+  <button data-tab="ai" disabled aria-disabled="true" title="Login untuk membuka fitur ini">Rekomendasi AI</button>
+</nav>
+
+<main>
+
+  <!-- TAB LOGIN -->
+  <section class="tab aktif" id="tab-login">
+    <div class="kartu">
+      <h2>Login</h2>
+      <form id="form-login">
+        <label>Username</label>
+        <input id="login-username" required autocomplete="username">
+        <label>Password</label>
+        <input id="login-password" type="password" required autocomplete="current-password">
+        <button type="submit">Masuk</button>
+      </form>
+      <div id="pesan-login"></div>
+    </div>
+  </section>
+
+  <!-- TAB KATALOG -->
+  <section class="tab" id="tab-katalog">
+    <div class="kartu">
+      <h2>Katalog Barang</h2>
+      <div class="cari">
+        <input id="cari-nama" placeholder="Cari nama barang...">
+        <input id="cari-kategori" placeholder="Filter kategori...">
+        <button class="sekunder" id="btn-cari-barang" type="button" style="width:auto">Cari</button>
+      </div>
+      <table>
+        <thead><tr><th>Nama</th><th>Kategori</th><th>Harga</th><th>Stok</th><th>Min.</th><th></th></tr></thead>
+        <tbody id="tabel-barang"></tbody>
+      </table>
+      <div id="pesan-katalog"></div>
+    </div>
+
+    <div class="kartu">
+      <h2>Tambah Barang Baru <small class="catatan">(wajib login)</small></h2>
+      <form id="form-tambah-barang">
+        <div class="baris">
+          <div><label>Nama</label><input id="tb-nama" required></div>
+          <div><label>Kategori</label><input id="tb-kategori" required></div>
+        </div>
+        <div class="baris">
+          <div><label>Harga (Rp)</label><input id="tb-harga" type="number" min="0" required></div>
+          <div><label>Stok awal</label><input id="tb-stok" type="number" min="0" required></div>
+          <div><label>Batas stok minimum</label><input id="tb-min" type="number" min="0" value="5"></div>
+        </div>
+        <button type="submit">Simpan Barang</button>
+      </form>
+      <div id="pesan-tambah-barang"></div>
+    </div>
+  </section>
+
+  <!-- TAB JUAL -->
+  <section class="tab" id="tab-jual">
+    <div class="kartu">
+      <h2>Transaksi Jual <small class="catatan">(wajib login)</small></h2>
+      <form id="form-jual">
+        <label>Barang</label>
+        <select id="jual-barang" required></select>
+        <label>Jumlah</label>
+        <input id="jual-jumlah" type="number" min="1" value="1" required>
+        <button type="submit">Jual</button>
+      </form>
+      <div id="pesan-jual"></div>
+    </div>
+
+    <div class="kartu">
+      <h2>Transaksi Terbaru</h2>
+      <table>
+        <thead><tr><th>ID</th><th>Barang</th><th>Jumlah</th><th>Total</th><th>Status</th><th></th></tr></thead>
+        <tbody id="tabel-transaksi"></tbody>
+      </table>
+      <div id="pesan-transaksi"></div>
+    </div>
+  </section>
+
+  <!-- TAB RIWAYAT -->
+  <section class="tab" id="tab-riwayat">
+    <div class="kartu">
+      <h2>Semua Riwayat Transaksi <small class="catatan">(wajib login)</small></h2>
+      <div class="baris">
+        <div>
+          <label for="riwayat-kategori">Filter kategori</label>
+          <select id="riwayat-kategori"><option value="">Semua kategori</option></select>
+        </div>
+        <div>
+          <label for="riwayat-barang">Filter barang</label>
+          <select id="riwayat-barang"><option value="">Semua barang</option></select>
+        </div>
+      </div>
+      <table>
+        <thead><tr><th>ID</th><th>Barang</th><th>Kategori</th><th>Jumlah</th><th>Total</th><th>Status</th><th>Waktu</th></tr></thead>
+        <tbody id="tabel-riwayat"></tbody>
+      </table>
+      <div id="pesan-riwayat"></div>
+    </div>
+  </section>
+
+  <!-- TAB STOK RENDAH -->
+  <section class="tab" id="tab-stok-rendah">
+    <div class="kartu">
+      <h2>Barang Hampir Habis</h2>
+      <button id="btn-muat-stok-rendah" type="button">Muat Ulang</button>
+      <table>
+        <thead><tr><th>Nama</th><th>Kategori</th><th>Stok</th><th>Batas Min.</th></tr></thead>
+        <tbody id="tabel-stok-rendah"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB AI -->
+  <section class="tab" id="tab-ai">
+    <div class="kartu">
+      <h2>Rekomendasi Belanja via AI (OmniRoute) <small class="catatan">(wajib login)</small></h2>
+      <p class="catatan">Contoh: mahasiswa bilang "besok praktikum kimia, uang cuma Rp30.000, beli apa ya?" — ketik kebutuhan & anggarannya di bawah.</p>
+      <form id="form-ai">
+        <label>Kebutuhan pembeli</label>
+        <textarea id="ai-kebutuhan" rows="2" required placeholder="mis: besok praktikum, butuh alat tulis"></textarea>
+        <label>Anggaran (Rp)</label>
+        <input id="ai-anggaran" type="number" min="1" required>
+        <button type="submit">Minta Saran AI</button>
+      </form>
+      <div id="pesan-ai"></div>
+      <div id="hasil-ai"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+const API = '../api'; // sesuaikan kalau struktur folder berbeda
+let TOKEN = null;
+let NAMA_LOGIN = '';
+
+function pesan(elId, teks, tipe) {
+  const el = document.getElementById(elId);
+  el.innerHTML = teks ? `<div class="pesan ${tipe}">${teks}</div>` : '';
+}
+
+async function panggilAPI(path, opsi = {}) {
+  if (path !== 'login.php' && !TOKEN) throw new Error('Silakan login untuk menggunakan fitur ini.');
+  const headers = { 'Content-Type': 'application/json', ...(opsi.headers || {}) };
+  if (TOKEN) headers['Authorization'] = 'Bearer ' + TOKEN;
+  const res = await fetch(`${API}/${path}`, { ...opsi, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = data?.error || { message: 'Terjadi kesalahan tidak dikenal.' };
+    throw new Error(err.message + (err.detail ? ' (' + (Array.isArray(err.detail) ? err.detail.join(', ') : err.detail) + ')' : ''));
+  }
+  return data;
+}
+
+function rupiah(angka) {
+  return 'Rp' + Number(angka).toLocaleString('id-ID');
+}
+
+function updateAuthUI() {
+  const sudahLogin = Boolean(TOKEN);
+  const tombolLogin = document.querySelector('#nav button[data-tab="login"]');
+  tombolLogin.textContent = sudahLogin ? 'Keluar' : 'Login';
+  tombolLogin.classList.toggle('keluar', sudahLogin);
+  document.querySelectorAll('#nav button[data-tab]:not([data-tab="login"])').forEach(btn => {
+    btn.disabled = !sudahLogin;
+    btn.setAttribute('aria-disabled', String(!sudahLogin));
+    if (sudahLogin) btn.removeAttribute('title');
+    else btn.title = 'Login untuk membuka fitur ini';
+  });
+  document.getElementById('info-login').textContent = sudahLogin
+    ? `Login sebagai ${NAMA_LOGIN}`
+    : 'Belum login';
+}
+
+function bukaTab(tabId) {
+  if (!TOKEN && tabId !== 'login') return;
+  document.querySelectorAll('#nav button').forEach(btn => btn.classList.toggle('aktif', btn.dataset.tab === tabId));
+  document.querySelectorAll('section.tab').forEach(section => section.classList.toggle('aktif', section.id === 'tab-' + tabId));
+  if (tabId === 'katalog') muatBarang();
+  if (tabId === 'jual') { muatDropdownBarang(); muatTransaksi(); }
+  if (tabId === 'riwayat') muatDropdownBarangRiwayat();
+  if (tabId === 'stok-rendah') muatStokRendah();
+}
+
+updateAuthUI();
+
+// ---------- Navigasi tab ----------
+document.getElementById('nav').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-tab]');
+  if (!btn || btn.disabled) return;
+  if (btn.dataset.tab === 'login' && TOKEN) {
+    TOKEN = null;
+    NAMA_LOGIN = '';
+    document.getElementById('form-login').reset();
+    document.querySelectorAll('#tabel-barang, #tabel-transaksi, #tabel-riwayat, #tabel-stok-rendah').forEach(el => el.replaceChildren());
+    document.getElementById('hasil-ai').replaceChildren();
+    document.querySelectorAll('.pesan').forEach(el => el.remove());
+    updateAuthUI();
+    bukaTab('login');
+    pesan('pesan-login', 'Anda sudah keluar.', 'sukses');
+    return;
+  }
+  bukaTab(btn.dataset.tab);
+});
+
+// ---------- Login ----------
+document.getElementById('form-login').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  pesan('pesan-login', '', '');
+  try {
+    const data = await panggilAPI('login.php', {
+      method: 'POST',
+      body: JSON.stringify({
+        username: document.getElementById('login-username').value,
+        password: document.getElementById('login-password').value,
+      }),
+    });
+    TOKEN = data.token;
+    NAMA_LOGIN = `${data.username} (${data.peran})`;
+    updateAuthUI();
+    document.getElementById('login-password').value = '';
+    bukaTab('katalog');
+  } catch (err) {
+    pesan('pesan-login', err.message, 'error');
+  }
+});
+
+// ---------- Katalog barang ----------
+async function muatBarang() {
+  pesan('pesan-katalog', '', '');
+  try {
+    const q = document.getElementById('cari-nama').value;
+    const kategori = document.getElementById('cari-kategori').value;
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (kategori) params.set('kategori', kategori);
+    const data = await panggilAPI('barang.php?' + params.toString());
+    const tbody = document.getElementById('tabel-barang');
+    tbody.innerHTML = data.data.map(b => `
+      <tr>
+        <td>${b.nama}</td>
+        <td>${b.kategori}</td>
+        <td>${rupiah(b.harga)}</td>
+        <td>${b.stok} ${b.habis ? '<span class="tanda-habis">HABIS</span>' : ''}</td>
+        <td>${b.stok_minimum}</td>
+        <td></td>
+      </tr>`).join('') || '<tr><td colspan="6">Tidak ada barang.</td></tr>';
+  } catch (err) {
+    pesan('pesan-katalog', err.message, 'error');
+  }
+}
+document.getElementById('btn-cari-barang').addEventListener('click', muatBarang);
+
+document.getElementById('form-tambah-barang').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  pesan('pesan-tambah-barang', '', '');
+  try {
+    await panggilAPI('barang.php', {
+      method: 'POST',
+      body: JSON.stringify({
+        nama: document.getElementById('tb-nama').value,
+        kategori: document.getElementById('tb-kategori').value,
+        harga: Number(document.getElementById('tb-harga').value),
+        stok: Number(document.getElementById('tb-stok').value),
+        stok_minimum: Number(document.getElementById('tb-min').value || 5),
+      }),
+    });
+    pesan('pesan-tambah-barang', 'Barang berhasil ditambahkan.', 'sukses');
+    e.target.reset();
+    muatBarang();
+  } catch (err) {
+    pesan('pesan-tambah-barang', err.message, 'error');
+  }
+});
+
+// ---------- Transaksi jual ----------
+async function muatDropdownBarang() {
+  try {
+    const data = await panggilAPI('barang.php');
+    const select = document.getElementById('jual-barang');
+    select.innerHTML = data.data.map(b => `<option value="${b.id}" ${b.habis ? 'disabled' : ''}>${b.nama} — ${rupiah(b.harga)} (stok ${b.stok})${b.habis ? ' [HABIS]' : ''}</option>`).join('');
+  } catch (err) { pesan('pesan-jual', err.message, 'error'); }
+}
+
+async function muatTransaksi() {
+  try {
+    const data = await panggilAPI('transaksi.php');
+    const tbody = document.getElementById('tabel-transaksi');
+    tbody.innerHTML = data.data.map(t => `
+      <tr>
+        <td>${t.id}</td><td>${t.nama_barang}</td><td>${t.jumlah}</td><td>${rupiah(t.total_harga)}</td>
+        <td>${t.status}</td>
+        <td>${t.status === 'selesai' ? `<button class="bahaya" style="width:auto;margin:0" data-batal="${t.id}">Batalkan</button>` : ''}</td>
+      </tr>`).join('') || '<tr><td colspan="6">Belum ada transaksi.</td></tr>';
+  } catch (err) { pesan('pesan-transaksi', err.message, 'error'); }
+}
+
+document.getElementById('form-jual').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  pesan('pesan-jual', '', '');
+  try {
+    await panggilAPI('transaksi.php', {
+      method: 'POST',
+      body: JSON.stringify({
+        barang_id: Number(document.getElementById('jual-barang').value),
+        jumlah: Number(document.getElementById('jual-jumlah').value),
+      }),
+    });
+    pesan('pesan-jual', 'Transaksi berhasil disimpan.', 'sukses');
+    muatDropdownBarang();
+    muatTransaksi();
+  } catch (err) {
+    pesan('pesan-jual', err.message, 'error');
+  }
+});
+
+document.getElementById('tabel-transaksi').addEventListener('click', async (e) => {
+  const id = e.target.dataset.batal;
+  if (!id) return;
+  pesan('pesan-transaksi', '', '');
+  try {
+    await panggilAPI(`transaksi.php?batalkan=1&id=${id}`, { method: 'POST' });
+    pesan('pesan-transaksi', `Transaksi #${id} dibatalkan.`, 'sukses');
+    muatDropdownBarang();
+    muatTransaksi();
+  } catch (err) {
+    pesan('pesan-transaksi', err.message, 'error');
+  }
+});
+
+// ---------- Riwayat ----------
+let DAFTAR_BARANG_RIWAYAT = [];
+async function muatDropdownBarangRiwayat() {
+  try {
+    const data = await panggilAPI('barang.php');
+    DAFTAR_BARANG_RIWAYAT = data.data;
+    const kategori = [...new Set(data.data.map(b => b.kategori))].sort((a, b) => a.localeCompare(b, 'id'));
+    const selectKategori = document.getElementById('riwayat-kategori');
+    selectKategori.replaceChildren(new Option('Semua kategori', ''));
+    kategori.forEach(nama => selectKategori.add(new Option(nama, nama)));
+    perbaruiPilihanBarangRiwayat();
+    await muatRiwayat();
+  } catch (err) { pesan('pesan-riwayat', err.message, 'error'); }
+}
+function perbaruiPilihanBarangRiwayat() {
+  const kategori = document.getElementById('riwayat-kategori').value;
+  const barang = DAFTAR_BARANG_RIWAYAT.filter(b => !kategori || b.kategori === kategori);
+  const selectBarang = document.getElementById('riwayat-barang');
+  selectBarang.replaceChildren(new Option('Semua barang', ''));
+  barang.forEach(b => selectBarang.add(new Option(b.nama, b.id)));
+}
+document.getElementById('riwayat-kategori').addEventListener('change', () => {
+  perbaruiPilihanBarangRiwayat();
+  muatRiwayat();
+});
+document.getElementById('riwayat-barang').addEventListener('change', muatRiwayat);
+async function muatRiwayat() {
+  pesan('pesan-riwayat', '', '');
+  try {
+    const params = new URLSearchParams();
+    const kategori = document.getElementById('riwayat-kategori').value;
+    const barangId = document.getElementById('riwayat-barang').value;
+    if (kategori) params.set('kategori', kategori);
+    if (barangId) params.set('barang_id', barangId);
+    const data = await panggilAPI(`riwayat.php?${params.toString()}`);
+    document.getElementById('tabel-riwayat').innerHTML = data.riwayat.map(r => `
+      <tr><td>${r.id}</td><td>${r.nama_barang}</td><td>${r.kategori}</td><td>${r.jumlah}</td><td>${rupiah(r.total_harga)}</td><td>${r.status}</td><td>${r.dibuat_pada}</td></tr>
+    `).join('') || '<tr><td colspan="7">Belum ada riwayat transaksi untuk filter ini.</td></tr>';
+  } catch (err) {
+    pesan('pesan-riwayat', err.message, 'error');
+  }
+}
+
+// ---------- Stok rendah ----------
+async function muatStokRendah() {
+  try {
+    const data = await panggilAPI('barang.php?stok_rendah=1');
+    document.getElementById('tabel-stok-rendah').innerHTML = data.data.map(b => `
+      <tr><td>${b.nama}</td><td>${b.kategori}</td><td>${b.stok}</td><td>${b.stok_minimum}</td></tr>
+    `).join('') || '<tr><td colspan="4">Tidak ada barang yang hampir habis.</td></tr>';
+  } catch (err) { console.error(err); }
+}
+document.getElementById('btn-muat-stok-rendah').addEventListener('click', muatStokRendah);
+
+// ---------- AI rekomendasi ----------
+document.getElementById('form-ai').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  pesan('pesan-ai', '', '');
+  document.getElementById('hasil-ai').innerHTML = '';
+  try {
+    const data = await panggilAPI('ai_rekomendasi.php', {
+      method: 'POST',
+      body: JSON.stringify({
+        kebutuhan: document.getElementById('ai-kebutuhan').value,
+        anggaran: Number(document.getElementById('ai-anggaran').value),
+      }),
+    });
+    if (!data.sumber_ai) {
+      pesan('pesan-ai', data.catatan, 'error');
+      return;
+    }
+    pesan('pesan-ai', data.catatan, 'sukses');
+    document.getElementById('hasil-ai').innerHTML = `
+      <table>
+        <thead><tr><th>Barang</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th></tr></thead>
+        <tbody>${data.saran.map(s => `<tr><td>${s.nama}</td><td>${rupiah(s.harga)}</td><td>${s.jumlah}</td><td>${rupiah(s.subtotal)}</td></tr>`).join('') || '<tr><td colspan="4">Tidak ada saran yang cocok.</td></tr>'}</tbody>
+      </table>
+      <p><strong>Total: ${rupiah(data.total_harga)}</strong> — Sisa anggaran: ${rupiah(data.sisa)}</p>
+      <p class="catatan">Saran di atas belum tersimpan sebagai transaksi. Buat transaksi manual lewat tab "Transaksi Jual" untuk setiap barang yang disetujui.</p>
+    `;
+  } catch (err) {
+    pesan('pesan-ai', err.message, 'error');
+  }
+});
+</script>
+</body>
+</html>

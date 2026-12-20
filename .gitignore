@@ -1,0 +1,4 @@
+config/omniroute.php
+.env
+*.log
+vendor/
